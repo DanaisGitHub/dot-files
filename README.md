@@ -70,7 +70,10 @@ CodeCompanion inline/HTTP actions require their own HTTP adapter; this setup
 configures OpenCode-backed **chat**.
 
 See [Neovim shortcuts](nvim/nvim-cheatsheet.md) and
-[tmux shortcuts](tmux/tmux-cheatsheet.md). Historical workflow research is in
+[tmux shortcuts](tmux/tmux-cheatsheet.md). For learning the existing tools,
+practical workflows and deferred setup recommendations, see
+[Neovim, OpenCode and tmux learning priorities](NVIM-WORKFLOW-LEARNING.md).
+Historical workflow research is in
 [AI-WORKFLOW-REVIEW.md](AI-WORKFLOW-REVIEW.md).
 
 ## Install on the Fedora VPS
