@@ -1,0 +1,8 @@
+{
+  "name": "dotfiles-tmux-notify",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./tui": "./tui.ts"
+  }
+}
