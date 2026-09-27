@@ -17,27 +17,27 @@ Downloaded plugins, caches, language servers, SSH keys, tokens, and other machin
 OpenCode V2 installation, authentication and rollback are documented in
 [OPENCODE-V2.md](OPENCODE-V2.md).
 
-`~/.config/opencode` links to `~/dotfiles/opencode`. Add global OpenCode files through either path; they are the same files.
+`~/.config/opencode` links to `~/.dot-files/opencode`. Add global OpenCode files through either path; they are the same files.
 
-- Skills: `~/dotfiles/opencode/skills/<name>/SKILL.md`
-- Commands: `~/dotfiles/opencode/command/<name>.md`
-- Local plugins: `~/dotfiles/opencode/plugins/<name>.ts`
+- Skills: `~/.dot-files/opencode/skills/<name>/SKILL.md`
+- Commands: `~/.dot-files/opencode/command/<name>.md`
+- Local plugins: `~/.dot-files/opencode/plugins/<name>.ts`
 
-`package.json` and `package-lock.json` are tracked so local TypeScript plugins can import `@opencode-ai/plugin`. `node_modules`, OAuth credentials, and other runtime state are not tracked. After cloning on a new machine, run `npm ci` in `~/dotfiles/opencode` if local plugins need those dependencies.
+`package.json` and `package-lock.json` are tracked so local TypeScript plugins can import `@opencode-ai/plugin`. `node_modules`, OAuth credentials, and other runtime state are not tracked. After cloning on a new machine, run `npm ci` in `~/.dot-files/opencode` if local plugins need those dependencies.
 
 ## Install locally
 
 The installer creates symlinks from the home directory to this repository. On the first local run, `--adopt` moves existing files to a timestamped directory under `~/.dotfiles-backup` before linking this repository.
 
 ```bash
-cd ~/dotfiles
+cd ~/.dot-files
 bash install.sh --adopt --desktop
 ```
 
 Use `--desktop` only on a machine that runs Ghostty. Omit it on the headless VPS:
 
 ```bash
-cd ~/dotfiles
+cd ~/.dot-files
 bash install.sh
 ```
 
@@ -95,15 +95,14 @@ The Docker `Containerfile` and `compose.yaml` remain available as an optional fu
 
 ## Put it on GitHub
 
-Review the initial files before creating the first commit:
+Review the existing files before committing and pushing changes:
 
 ```bash
-cd ~/dotfiles
+cd ~/.dot-files
 git status
-git add -A
-git commit -m "Add initial dotfiles"
-git remote add origin git@github.com:YOUR-ACCOUNT/dotfiles.git
-git push -u origin main
+git add <reviewed-files>
+git commit -m "Describe the changes"
+git push
 ```
 
 Do not add SSH keys, API tokens, password-store data, shell history, or private `.local` overrides to this repository.

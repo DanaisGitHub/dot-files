@@ -15,9 +15,9 @@ The host account is `dev`. Development tools, configuration, plugins, and authen
 ## Completed
 
 - Dotfiles repository published at `DanaisGitHub/dot-config`.
-- Repository path on the laptop is `~/dotfiles`.
+- Repository path on the laptop is `~/.dot-files`.
 - Neovim, tmux, Bash, Ghostty, and OpenCode configuration are tracked.
-- Active local configuration symlinks resolve to `~/dotfiles`.
+- Active local configuration symlinks resolve to `~/.dot-files`.
 - OpenCode commands and skills are tracked under `opencode/`.
 - OpenCode dependencies are ignored from Git and can be recreated with `npm ci`.
 - A non-root VPS user named `dev` was created.

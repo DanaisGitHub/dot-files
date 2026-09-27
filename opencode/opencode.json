@@ -235,6 +235,35 @@
       }
     }
   },
+  "mcp": {
+    "servers": {
+      "nextcloud": {
+        "type": "remote",
+        "url": "https://mcp.danaizerai.com/mcp",
+        "disabled": true,
+        "oauth": {
+          "scope": "openid profile email offline_access calendar.read calendar.write todo.read todo.write contacts.read contacts.write deck.read deck.write files.read files.write notes.read notes.write talk.read talk.write"
+        }
+      },
+      "affine": {
+        "type": "remote",
+        "url": "https://affine.danaizerai.com/api/workspaces/95e3f68b-e52f-474b-a37b-b093356f96ad/mcp",
+        "disabled": false,
+        "oauth": false,
+        "headers": {
+          "Authorization": "Bearer {env:AFFINE_MCP_TOKEN}"
+        }
+      },
+      "cloudflare-api": {
+        "type": "remote",
+        "url": "https://mcp.cloudflare.com/mcp"
+      },
+      "github": {
+        "type": "remote",
+        "url": "https://api.githubcopilot.com/mcp/"
+      }
+    }
+  },
   "websearch": {
     "provider": "random"
   }

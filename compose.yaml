@@ -32,7 +32,7 @@ services:
 
       # The Git-managed configuration is available live inside the container.
       - type: bind
-        source: ${HOME}/dotfiles
+        source: ${HOME}/.dot-files
         target: /home/dev/dotfiles
 
       # Project files persist on the VPS outside the container.
