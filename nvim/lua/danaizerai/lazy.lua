@@ -49,6 +49,14 @@ require("lazy").setup({
       require("danaizerai.treesitter").setup()
     end,
   },
+
+  {
+    'MeanderingProgrammer/render-markdown.nvim',
+    ft = 'markdown',
+    dependencies = { 'nvim-treesitter/nvim-treesitter' },
+    opts = {},
+  },
+
   -- Harpoon (quick file navigation)
   {
     'ThePrimeagen/harpoon',
