@@ -176,8 +176,12 @@ command -v wl-copy
 
 ## Your Plugins
 
-The status bar shows CPU, network speed, continuum save activity, time, and
-date. Your installed plugins provide these workflows:
+The status bar shows CPU usage, memory usage, root disk usage, and the time.
+At 120 columns or wider it also shows the 1-, 5-, and 15-minute load averages,
+download and upload rates, and the date. Press `Prefix r` to apply config
+changes without restarting tmux.
+
+Your installed plugins provide these workflows:
 
 | Key | Plugin | What it does |
 |---|---|---|
