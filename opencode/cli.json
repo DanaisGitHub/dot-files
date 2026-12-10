@@ -14,7 +14,11 @@
   "session": {
     "sidebar": "auto",
     "scrollbar": false,
-    "thinking": "hide"
+    "thinking": "hide",
+    "markdown": "rendered"
   },
-  "animations": true
+  "animations": true,
+  "attention": {
+    "notifications": true
+  }
 }

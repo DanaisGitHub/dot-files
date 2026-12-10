@@ -1,7 +1,13 @@
 {
   "$schema": "https://opencode.ai/config.json",
   "plugin": [],
-  "permission": "allow",
+  "permissions": [
+    {
+      "action": "*",
+      "resource": "*",
+      "effect": "allow"
+    }
+  ],
   "provider": {
     "openai": {
       "options": {
@@ -240,7 +246,6 @@
       "nextcloud": {
         "type": "remote",
         "url": "https://mcp.danaizerai.com/mcp",
-        "disabled": true,
         "oauth": {
           "scope": "openid profile email offline_access calendar.read calendar.write todo.read todo.write contacts.read contacts.write deck.read deck.write files.read files.write notes.read notes.write talk.read talk.write"
         }
@@ -261,7 +266,140 @@
       "github": {
         "type": "remote",
         "url": "https://api.githubcopilot.com/mcp/"
+      },
+      "playwright": {
+        "type": "local",
+        "command": [
+          "/home/dz/.nvm/versions/node/v22.15.1/bin/node",
+          "/home/dz/.local/share/opencode/browser-tools/node_modules/@playwright/mcp/cli.js",
+          "--config",
+          "/home/dz/.local/share/opencode/browser-tools/playwright-mcp.json"
+        ]
+      },
+      "chrome-devtools": {
+        "type": "local",
+        "command": [
+          "/home/dz/.nvm/versions/node/v22.15.1/bin/node",
+          "/home/dz/.local/share/opencode/browser-tools/node_modules/chrome-devtools-mcp/build/src/bin/chrome-devtools-mcp.js",
+          "--config",
+          "/home/dz/.local/share/opencode/browser-tools/chrome-devtools.json"
+        ]
+      },
+      "airtable": {
+        "type": "remote",
+        "url": "https://mcp.airtable.com/mcp"
+      },
+      "atlassian-rovo": {
+        "type": "remote",
+        "url": "https://mcp.atlassian.com/v1/mcp/authv2"
+      },
+      "canva": {
+        "type": "remote",
+        "url": "https://mcp.canva.com/mcp"
+      },
+      "clickup": {
+        "type": "remote",
+        "url": "https://mcp.clickup.com/mcp"
+      },
+      "consensus": {
+        "type": "remote",
+        "url": "https://mcp.consensus.app/mcp"
+      },
+      "datadog": {
+        "type": "remote",
+        "url": "https://mcp.datadoghq.com/v1/mcp"
+      },
+      "dropbox": {
+        "type": "remote",
+        "url": "https://mcp.dropbox.com/mcp"
+      },
+      "figma": {
+        "type": "remote",
+        "url": "https://mcp.figma.com/mcp"
+      },
+      "gmail": {
+        "type": "remote",
+        "url": "https://gmailmcp.googleapis.com/mcp/v1"
+      },
+      "google-calendar": {
+        "type": "remote",
+        "url": "https://calendarmcp.googleapis.com/mcp/v1"
+      },
+      "google-drive": {
+        "type": "remote",
+        "url": "https://drivemcp.googleapis.com/mcp/v1"
+      },
+      "granola": {
+        "type": "remote",
+        "url": "https://mcp.granola.ai/mcp"
+      },
+      "higgsfield": {
+        "type": "remote",
+        "url": "https://mcp.higgsfield.ai/mcp"
+      },
+      "linear": {
+        "type": "remote",
+        "url": "https://mcp.linear.app/mcp"
+      },
+      "monday-com": {
+        "type": "remote",
+        "url": "https://mcp.monday.com/mcp"
+      },
+      "notion": {
+        "type": "remote",
+        "url": "https://mcp.notion.com/mcp"
+      },
+      "posthog": {
+        "type": "remote",
+        "url": "https://mcp.posthog.com/mcp"
+      },
+      "sentry": {
+        "type": "remote",
+        "url": "https://mcp.sentry.dev/mcp"
+      },
+      "shopify": {
+        "type": "remote",
+        "url": "https://setup.shopify.com/mcp"
+      },
+      "slack": {
+        "type": "remote",
+        "url": "https://mcp.slack.com/mcp"
+      },
+      "spotify": {
+        "type": "remote",
+        "url": "https://mcp-gateway-external-pilot.spotify.net/mcp"
+      },
+      "stripe": {
+        "type": "remote",
+        "url": "https://mcp.stripe.com"
+      },
+      "supabase": {
+        "type": "remote",
+        "url": "https://mcp.supabase.com/mcp"
+      },
+      "vercel": {
+        "type": "remote",
+        "url": "https://mcp.vercel.com"
+      },
+      "zoom": {
+        "type": "remote",
+        "url": "https://mcp.zoom.us/mcp/meeting/streamable"
+      },
+      "komoot": {
+        "type": "remote",
+        "url": "https://claude.main.komoot.net/mcp"
       }
+    },
+    "pencil": {
+      "command": [
+        "/tmp/.mount_Pen-liCDBbOp/resources/app.asar.unpacked/out/mcp-server-linux-x64",
+        "--app",
+        "desktop",
+        "--agent",
+        "openCodeCLI"
+      ],
+      "enabled": true,
+      "type": "local"
     }
   },
   "websearch": {
