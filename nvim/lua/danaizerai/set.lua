@@ -32,9 +32,6 @@ vim.opt.colorcolumn = "80"
 -- Leader key
 vim.g.mapleader = " "
 
--- Sync clipboard between OS and Neovim
-vim.opt.clipboard = "unnamedplus"
-
 -- Code folding
 vim.opt.foldenable = true
 vim.opt.foldlevel = 99

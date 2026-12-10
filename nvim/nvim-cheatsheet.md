@@ -102,7 +102,7 @@ cit       change inside an HTML tag
 | `=` | Re-indent selection |
 | `J` | Move selected lines down and re-indent |
 | `K` | Move selected lines up and re-indent |
-| `<leader>p` | Paste over selection without losing your clipboard |
+| `<leader>p` | Paste from the system clipboard over the selection without overwriting the clipboard |
 | `<leader>y` | Copy selection to the system clipboard |
 | `<leader>d` | Delete to the black-hole register; do not overwrite clipboard |
 |
@@ -271,14 +271,16 @@ zR                open all folds
 
 ## Registers and Clipboard
 
-Your system clipboard is enabled with `unnamedplus`, and these custom maps
-make the important cases explicit:
+Plain `y` and `p` use Neovim's registers. Deletes such as `db` can change
+what plain `p` pastes, but they don't touch the system clipboard.
 
 ```text
 <leader>y       yank to the system clipboard
 <leader>Y       yank the whole line to the system clipboard
-<leader>p       paste over a selection without losing the clipboard
-<leader>d       delete into the black hole; do not copy it
+"+p             paste from the system clipboard
+<leader>p       paste from the system clipboard over a selection
+"0p             paste the last plain yank, even after a delete
+<leader>d       delete without changing any registers
 :registers      inspect registers
 ```
 
@@ -370,7 +372,8 @@ K              hover documentation
 Space vrn      rename a symbol
 Space I        format file
 Space y        copy to system clipboard
-Space d        delete without overwriting clipboard
+"+p            paste from system clipboard
+Space d        delete without changing registers
 u / Ctrl-r     undo / redo
 .              repeat last change
 :w / :q        save / quit

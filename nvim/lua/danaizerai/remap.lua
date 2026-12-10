@@ -15,8 +15,8 @@ keymap("n", "<C-u>", "<C-u>zz")
 keymap("n", "n", "nzzzv")
 keymap("n", "N", "Nzzzv")
 
--- Paste without losing clipboard
-keymap("x", "<leader>p", "\"_dP")
+-- Paste from the system clipboard over a selection without overwriting it
+keymap("x", "<leader>p", "\"+P")
 
 -- System clipboard yank
 keymap("n", "<leader>y", "\"+y")
