@@ -26,9 +26,6 @@ vim.opt.sidescrolloff = 8
 -- Fast update time
 vim.opt.updatetime = 50
 
--- Column guide at 80 characters
-vim.opt.colorcolumn = "80"
-
 -- Leader key
 vim.g.mapleader = " "
 
