@@ -92,7 +92,7 @@ require("lazy").setup({
         python = { 'black' },
         javascript = { 'prettier' },
         typescript = { 'prettier' },
-        go = { 'gofmt' },
+        go = { 'goimports' },
         rust = { 'rustfmt' },
         c = { 'clang-format' },
         cpp = { 'clang-format' },

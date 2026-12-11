@@ -11,6 +11,8 @@ keymap("v", "K", ":m '<-2<CR>gv=gv")
 keymap("n", "<C-d>", "<C-d>zz")
 keymap("n", "<C-u>", "<C-u>zz")
 
+keymap("n", "<Tab>", "<nop>", { desc = "Disable Tab jump" })
+
 -- Keep search terms in middle of screen
 keymap("n", "n", "nzzzv")
 keymap("n", "N", "Nzzzv")

@@ -50,7 +50,8 @@ deletes three words.
 | `Ctrl-d` / `Ctrl-u` | Half-page down / up, centered by your config |
 | `Ctrl-f` / `Ctrl-b` | Full page down / up |
 | `zz` | Center the current line |
-| `Ctrl-o` / `Ctrl-i` | Back / forward through jump history |
+| `Ctrl-o` | Back through jump history |
+| `Ctrl-i` | Forward through jump history if the terminal distinguishes it from `Tab` (disabled in Normal mode) |
 |
 
 ## Editing: Think in Verbs and Motions
@@ -218,7 +219,7 @@ While typing in Insert mode:
 Ctrl-Space    open completion manually
 Ctrl-n        next suggestion
 Ctrl-p        previous suggestion
-Ctrl-y        accept the selected suggestion
+Tab / Ctrl-y  accept a suggestion (Tab still indents when the menu is closed)
 ```
 
 The completion sources are LSP suggestions and LuaSnip snippets.
@@ -232,6 +233,10 @@ The completion sources are LSP suggestions and LuaSnip snippets.
 
 Formatting also runs automatically before save through Conform. Formatters
 are configured for Lua, Python, JavaScript, TypeScript, Go, Rust, C, and C++.
+For Go, `:w` uses `goimports` to add missing imports it can resolve, remove
+unused imports, and format the file. On a new machine, run
+`go install golang.org/x/tools/cmd/goimports@latest` and make sure `goimports`
+is on your `PATH` before starting Neovim.
 
 ## Git and Undo History
 
