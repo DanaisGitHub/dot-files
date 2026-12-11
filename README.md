@@ -25,6 +25,31 @@ OpenCode V2 installation, authentication and rollback are documented in
 
 `package.json` and `package-lock.json` are tracked so local TypeScript plugins can import `@opencode-ai/plugin`. `node_modules`, OAuth credentials, and other runtime state are not tracked. After cloning on a new machine, run `npm ci` in `~/.dot-files/opencode` if local plugins need those dependencies.
 
+### Optional desktop MCP servers
+
+Playwright, Chrome DevTools and Pencil are machine-local. A headless installation
+can skip them. On a Linux desktop with **Google Chrome stable** installed and
+**Node 22.12+ (22.x) or Node 24+** on OpenCode's `PATH`, run from the checkout:
+
+```bash
+tools="$HOME/.local/share/opencode/browser-tools"
+mkdir -p "$tools"
+npm install --prefix "$tools" --save-exact @playwright/mcp@0.0.83 chrome-devtools-mcp@1.11.0
+cp -n opencode/desktop-mcp.example.jsonc ~/.config/opencode/opencode.jsonc
+```
+
+OpenCode loads the local `opencode.jsonc` alongside the shared `opencode.json`.
+If the local file already exists, merge the desired `mcp.servers` entries from
+the example into it. If your browsers already use custom config files, keep
+their existing `--config` arguments there to retain profiles and launch options.
+Run `opencode reload`, then check the connections with `opencode mcp list`.
+
+Pencil is disabled in the example. To enable it, set its command to the MCP
+executable in a **permanently installed or extracted** Pencil distribution (or
+link that executable to `~/.local/bin/pencil-mcp`), then set `disabled` to `false`
+in the local copy. An AppImage's temporary `/tmp/.mount_*` directory disappears
+when the app exits.
+
 ## Install locally
 
 The installer creates symlinks from the home directory to this repository. On the first local run, `--adopt` moves existing files to a timestamped directory under `~/.dotfiles-backup` before linking this repository.
@@ -42,7 +67,8 @@ bash install.sh
 ```
 
 After tmux starts, install its plugins with `prefix` then `I` (capital i).
-Quit and restart OpenCode after changing its configuration, commands, skills, or plugins; it loads them at startup.
+If OpenCode hasn't picked up a configuration change through the symlink,
+run `opencode reload`.
 
 ## Neovim and OpenCode V2
 
@@ -75,6 +101,7 @@ practical workflows and deferred setup recommendations, see
 [Neovim, OpenCode and tmux learning priorities](NVIM-WORKFLOW-LEARNING.md).
 Historical workflow research is in
 [AI-WORKFLOW-REVIEW.md](AI-WORKFLOW-REVIEW.md).
+See [suggested dotfile improvements](IMPROVEMENTS.md) for follow-up work.
 
 ## Install on the Fedora VPS
 

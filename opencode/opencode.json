@@ -267,24 +267,6 @@
         "type": "remote",
         "url": "https://api.githubcopilot.com/mcp/"
       },
-      "playwright": {
-        "type": "local",
-        "command": [
-          "/home/dz/.nvm/versions/node/v22.15.1/bin/node",
-          "/home/dz/.local/share/opencode/browser-tools/node_modules/@playwright/mcp/cli.js",
-          "--config",
-          "/home/dz/.local/share/opencode/browser-tools/playwright-mcp.json"
-        ]
-      },
-      "chrome-devtools": {
-        "type": "local",
-        "command": [
-          "/home/dz/.nvm/versions/node/v22.15.1/bin/node",
-          "/home/dz/.local/share/opencode/browser-tools/node_modules/chrome-devtools-mcp/build/src/bin/chrome-devtools-mcp.js",
-          "--config",
-          "/home/dz/.local/share/opencode/browser-tools/chrome-devtools.json"
-        ]
-      },
       "airtable": {
         "type": "remote",
         "url": "https://mcp.airtable.com/mcp"
@@ -389,17 +371,6 @@
         "type": "remote",
         "url": "https://claude.main.komoot.net/mcp"
       }
-    },
-    "pencil": {
-      "command": [
-        "/tmp/.mount_Pen-liCDBbOp/resources/app.asar.unpacked/out/mcp-server-linux-x64",
-        "--app",
-        "desktop",
-        "--agent",
-        "openCodeCLI"
-      ],
-      "enabled": true,
-      "type": "local"
     }
   },
   "websearch": {

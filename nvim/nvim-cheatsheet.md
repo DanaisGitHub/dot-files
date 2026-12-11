@@ -234,7 +234,8 @@ The completion sources are LSP suggestions and LuaSnip snippets.
 Formatting also runs automatically before save through Conform. Formatters
 are configured for Lua, Python, JavaScript, TypeScript, Go, Rust, C, and C++.
 For Go, `:w` uses `goimports` to add missing imports it can resolve, remove
-unused imports, and format the file. On a new machine, run
+unused imports, and format the file. The Fedora setup and container install
+`goimports`. For a manual installation, run
 `go install golang.org/x/tools/cmd/goimports@latest` and make sure `goimports`
 is on your `PATH` before starting Neovim.
 

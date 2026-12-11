@@ -61,6 +61,7 @@ if [[ "$install_packages" == true ]]; then
         openssl-devel \
         libffi-devel \
         golang \
+        golang-x-tools-goimports \
         rust \
         cargo \
         rustfmt \

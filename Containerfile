@@ -32,6 +32,7 @@ RUN dnf install -y \
         openssl-devel \
         libffi-devel \
         golang \
+        golang-x-tools-goimports \
         rust \
         cargo \
         rustfmt \

@@ -3,16 +3,16 @@ name: Browser Workflow
 description: Use for browser interaction, logged-in web apps, browser automation, Playwright, Google Photos album organisation, UI verification and browser debugging. Covers tool selection, durable sessions, efficient observations, scoped actions and stop handling.
 ---
 
-# Installed browser stack
+# Desktop browser tools
 
 - Playwright MCP is the primary interactive controller. Use the actual connected
   MCP tool catalog; never invent tool names or inputs.
-- `playwright-cli` is installed at `/home/dz/.local/bin/playwright-cli`; read its
-  help or load `playwright-cli` skill for repeatable/token-efficient CLI workflows.
-- Chrome DevTools MCP is available for console/network/performance debugging.
-- Setup/config/report directory: `/home/dz/.local/share/opencode/browser-tools`.
-- Each controller has its own persistent profile under `profiles/` and its own
-  artifact directory under `artifacts/`. Logins are NOT shared automatically.
+- If `playwright-cli` is installed, read its help or load the `playwright-cli`
+  skill for repeatable CLI workflows.
+- Use Chrome DevTools MCP for console/network/performance debugging when connected.
+- Desktop tools are opt-in. Their default directory is `~/.local/share/opencode/browser-tools`.
+- The desktop example uses separate persistent profiles under `profiles/`.
+  Logins are not shared. Save artifacts in a private directory for each controller.
 - Use ONE controller and ONE browser instance at a time on this machine by
   default. Do not launch parallel browser agents or competing controllers against
   the same profile. Do not close browsers/sessions that belong to other tasks.
