@@ -1,0 +1,60 @@
+#!/usr/bin/env bash
+set -euo pipefail
+docker_cmd=(docker --context rootless)
+dc=("${docker_cmd[@]}" exec -u hermes -w /opt/hermes)
+compose=("${docker_cmd[@]}" compose -f "$HOME/.local/share/personal-mcp/whatsapp.yaml")
+dir=/opt/data/personal-mcp/whatsapp
+py=/opt/hermes/.venv/bin/python
+
+status() {
+    "${dc[@]}" hermes "$py" "$dir/server.py" status
+}
+
+phone=no
+mode=
+for option in "$@"; do
+    case "$option" in
+        --phone) phone=yes ;;
+        --send|--read-only) mode=$option ;;
+        --status) status; exit ;;
+        *) echo "Usage: whatsapp-link [--phone] [--send|--read-only] | --status" >&2; exit 2 ;;
+    esac
+done
+
+if [[ ! -t 0 || ! -t 1 ]]; then
+    echo 'Run whatsapp-link in a private terminal on the VPS.' >&2
+    exit 1
+fi
+
+paired() {
+    "${dc[@]}" hermes "$dir/wacli" --store "$dir/store" --read-only --json auth status |
+        python3 -c 'import json, sys; sys.exit(not json.load(sys.stdin)["data"]["authenticated"])'
+}
+
+if ! paired; then
+    "${compose[@]}" stop sync
+    "${dc[@]}" hermes rm -f "$dir/allow-send"
+    echo 'On your phone: WhatsApp → Linked devices → Link a device.'
+    if [[ $phone == yes ]]; then
+        echo 'Choose “Link with phone number instead” and enter the code shown here.'
+        "${dc[@]}" -it hermes "$py" -c '
+from getpass import getpass
+import os, re, sys
+binary = sys.argv[1]
+number = getpass("Your WhatsApp phone number (with country code, hidden): ").strip()
+if not re.fullmatch(r"\+?[1-9][0-9]{6,14}", number):
+    sys.exit("Enter the country code and digits without spaces.")
+os.execv(binary, [binary, "--store", sys.argv[2], "auth", "--idle-exit", "10s", "--phone", number])
+' "$dir/wacli" "$dir/store"
+    else
+        echo 'Scan the QR code and leave this terminal open for initial sync.'
+        "${dc[@]}" -it hermes "$dir/wacli" --store "$dir/store" auth --idle-exit 10s
+    fi
+    paired || { echo 'Pairing incomplete. Run whatsapp-link again.' >&2; exit 1; }
+fi
+case "$mode" in
+    --send) "${dc[@]}" hermes touch "$dir/allow-send" ;;
+    --read-only) "${dc[@]}" hermes rm -f "$dir/allow-send" ;;
+esac
+"${compose[@]}" up -d sync
+echo 'WhatsApp linked for Hermes and OpenCode. Check live sync with whatsapp-link --status.'

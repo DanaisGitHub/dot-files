@@ -1,0 +1,29 @@
+name: hermes-whatsapp
+services:
+  sync:
+    # One linked device for all MCP clients. Only this subdirectory is shared.
+    image: nousresearch/hermes-agent@sha256:08cb9e4a747055943ab6e7d9c3940c1a622cd032e7bf2f0c63cf9afcb080158a
+    user: "10000:10000"
+    entrypoint: ["/wa/wacli", "--store", "/wa/store"]
+    command: ["sync", "--follow", "--presence-mode", "quiet", "--refresh-contacts", "--stale-threshold", "2m"]
+    restart: unless-stopped
+    init: true
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    tmpfs: ["/tmp:mode=1777"]
+    environment:
+      HOME: /tmp
+    logging:
+      driver: none
+    volumes:
+      - type: volume
+        source: data
+        target: /wa
+        volume:
+          nocopy: true
+          subpath: personal-mcp/whatsapp
+volumes:
+  data:
+    external: true
+    name: hermes-data

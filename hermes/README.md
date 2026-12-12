@@ -109,6 +109,38 @@ docker --context rootless exec -u hermes hermes hermes mcp list
 opencode mcp list
 ```
 
+## Personal WhatsApp
+
+The [WhatsApp MCP](whatsapp/server.py) shares one linked device between Hermes
+and OpenCode. It uses [wacli](https://github.com/openclaw/wacli), an unofficial
+WhatsApp Web client. Incoming messages are searchable data. They do not trigger
+agent runs or automatic replies.
+
+With the gateway running, install once from the repository root on Linux
+(amd64 or arm64). The installer verifies the pinned release checksum and
+adds both MCP entries. Use a private VPS terminal for linking:
+
+```bash
+python3 hermes/whatsapp/setup.py
+~/.local/bin/whatsapp-link
+```
+
+On the phone, open **WhatsApp → Linked devices → Link a device** and scan
+the terminal QR code. For a phone-only session, run `whatsapp-link --phone`
+instead and choose **Link with phone number instead**. Enter the displayed
+code in WhatsApp. Leave the terminal open until initial sync finishes.
+
+`whatsapp-link --status` checks the phone link and live sync separately from
+MCP discovery. Try “Summarize my unread WhatsApp chats” or “Search WhatsApp
+for the meeting address.” Available history depends on what the phone syncs.
+Text sending is off by default. Run `whatsapp-link --send` to enable it for
+both assistants, or `whatsapp-link --read-only` to turn it off again.
+
+The [sync service](whatsapp/compose.yaml) starts after linking, publishes no
+ports and mounts only `personal-mcp/whatsapp` from `hermes-data`. Its private
+store includes device credentials and synced messages. Unlinking the device
+in WhatsApp revokes access but does not erase the local archive.
+
 ## OpenCode from your phone
 
 Optional. Install Tailscale on both devices and sign in to the same tailnet.
