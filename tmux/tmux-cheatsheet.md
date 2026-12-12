@@ -176,9 +176,10 @@ command -v wl-copy
 
 ## Your Plugins
 
-The status bar shows CPU usage, memory usage, root disk usage, and the time.
-At 120 columns or wider it also shows the date. Press `Prefix r` to apply
-config changes without restarting tmux.
+The status bar shows CPU, memory, root disk usage, and the time. CPU and
+memory use `vmstat` and `free` until `tmux-cpu` is installed. At 120 columns
+or wider, the bar also shows the date and, with `tmux-net-speed` installed,
+download and upload rates. Press `Prefix r` to reload without restarting tmux.
 
 Your installed plugins provide these workflows:
 
