@@ -40,6 +40,24 @@ Each student should deploy their own copy with their own Telegram account, VPS a
 
 Assistant names are 1–18 characters: start with a letter, then use letters, digits or underscores. One creation request is active at a time. The manager adds a random suffix for Telegram's unique username. The suggested username binds the request to the right new bot.
 
+## Optional release notifications
+
+After the **Development** topic exists, run these checks from the repository
+root as the rootless Docker user. The script expects `/usr/bin/docker` and,
+for the version comparison, the Bun installation at `~/.bun/bin/opencode`.
+
+```bash
+python3 -I hermes/telegram/voice-release-watch.py --check
+python3 -I hermes/telegram/voice-release-watch.py --opencode-updates --check
+```
+
+`--check` verifies the destination without posting. To receive alerts, schedule
+each command once a day without `--check`, using an absolute script path.
+The first checks stable Hermes and OpenCode source for live voice using a
+ChatGPT sign-in. The second compares the installed CLI to the latest stable
+OpenCode release. The script records sent alerts in
+`~/.local/state/voice-release-watch/`. It never installs updates.
+
 ## What runs where
 
 ```text
