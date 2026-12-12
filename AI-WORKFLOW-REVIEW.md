@@ -3,7 +3,7 @@
 Historical pre-migration audit. For the implemented V2 setup and Neovim ACP
 integration, see [OPENCODE-V2.md](OPENCODE-V2.md) and [README.md](README.md).
 
-Research snapshot: 2026-09-13. Scope: the local development configuration, public OpenCode v2 documentation/source, and selected practitioner workflows. The Hetzner host and WSL installation were not accessed. Recommendations below are proposals; this report does not install or migrate software.
+Research snapshot: 2026-09-13. Scope: the local development configuration, public OpenCode v2 documentation/source, and selected practitioner workflows. The previous VPS and WSL installation were not accessed. Recommendations below are proposals; this report does not install or migrate software.
 
 ## Decision
 
@@ -17,7 +17,7 @@ The target is less human re-explanation and review effort per accepted change. A
 | --- | --- |
 | `opencode` resolves to `~/.opencode/bin/opencode`, version `1.18.30`. | This machine has not migrated to v2. |
 | tmux is `3.7c`. | Configuration is the immediate priority; no old-binary explanation is needed. |
-| OpenCode, tmux and Neovim paths resolve into `~/.dot-files`; a GitHub origin is configured. | A shared configuration foundation already exists. Local edits reach other machines only after deliberate commit/push/pull and installation/reload. |
+| OpenCode, tmux and Neovim paths resolve into a local dotfiles checkout; a GitHub origin is configured. | A shared configuration foundation already exists. Local edits reach other machines only after deliberate commit/push/pull and installation/reload. |
 | `opencode/opencode.json` is 240 lines, largely manual GPT-5.1/5.2 model definitions and OAuth settings; its only configured plugin is `opencode-openai-codex-auth`. | Test v2 built-in ChatGPT authentication and its model catalog before retaining this legacy configuration. Manual definitions alone do not prove which model current sessions use. |
 | Global OpenCode permission is `allow`. | There is no useful interactive/autonomous policy distinction in this global file. |
 | No global OpenCode `AGENTS.md`; two global skills: communication preferences and `grill-me`. | Stable instructions and project-specific context deserve attention before another memory product. Project instructions must be audited per active repository. |
@@ -123,7 +123,12 @@ Do not stack multiple browser controllers or memory/compression systems initiall
 
 ## 6. Laptop/server and tmux workflow
 
-For projects already developed on Hetzner, make that server the normal execution location: checkout, OpenCode session, tests, development process. Connect via SSH and attach the same named tmux session from either personal machine. On VS Code, Remote SSH is an option for editing that same checkout. Independent/offline/work projects can keep local checkouts and their own providers; use portable task records when deliberately moving execution.
+For projects developed on the [current VPS](VPS-SETUP.md), keep the checkout,
+OpenCode session, tests, and development processes on the server. Connect with
+`ssh myvps-dev` and attach the same named tmux session from either machine.
+VS Code Remote SSH can edit that same checkout. Independent, offline, or work
+projects can keep local checkouts and their own providers; use portable task
+records when moving execution.
 
 Suggested layout:
 

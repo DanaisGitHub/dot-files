@@ -1,66 +1,88 @@
-# VPS Development Environment
+# Contabo VPS Development Environment
 
-Last updated: 2026-09-13
+## Host specifications
 
-## Goal
+Verified on the development VPS on 2026-12-12.
 
-Use the VPS as a native remote development machine:
+| Resource | Configuration |
+| --- | --- |
+| OS | Fedora Linux 45 (Cloud Edition), x86_64 |
+| Virtualization | KVM |
+| CPU | 8 AMD EPYC vCPUs |
+| Memory | 24 GiB RAM |
+| Swap | 8 GiB zram |
+| Disk | 300 GiB virtual disk |
+| Filesystem | About 298 GiB on Btrfs, shared by `/`, `/home`, and `/var` |
 
-```text
-Ghostty on laptop -> SSH as dev -> tmux -> Neovim/OpenCode
+`lsmem` reports 24 GiB of online memory; `free -h` reports about 23 GiB in
+its `total` column. The zram swap device stores compressed pages in RAM.
+
+To check capacity after a resize:
+
+```bash
+lscpu
+lsmem --summary=only
+lsblk -o NAME,SIZE,FSTYPE,MOUNTPOINTS
+df -hT /
+swapon --show
 ```
 
-The host account is `dev`. Development tools, configuration, plugins, and authentication live in the user's normal home directory. Docker is not part of the day-to-day workflow for now.
+## Development workflow
 
-## Completed
+```text
+Ghostty on laptop -> SSH -> tmux -> Neovim/OpenCode
+```
 
-- Dotfiles repository published at `DanaisGitHub/dot-config`.
-- Repository path on the laptop is `~/.dot-files`.
+Development tools run directly on the VPS as the non-root `dev` user.
+Configuration, plugins, and authentication live in that user's home directory.
+The optional [Hermes gateway](hermes/README.md) runs separately in rootless Docker.
+
+## Configuration
+
+- Generic clone examples use `~/.dot-files`. The live development VPS is linked
+  to its existing checkout at `~/.dotfiles`.
 - Neovim, tmux, Bash, Ghostty, and OpenCode configuration are tracked.
-- Active local configuration symlinks resolve to `~/.dot-files`.
+- On the VPS, `~/.config/nvim`, `~/.tmux.conf`, `~/.config/opencode`, and
+  `~/.bash_profile` link into `~/.dotfiles`. `~/.bashrc` is a standalone file.
 - OpenCode commands and skills are tracked under `opencode/`.
 - OpenCode dependencies are ignored from Git and can be recreated with `npm ci`.
-- A non-root VPS user named `dev` was created.
-- The VPS `dev` user was given `wheel` membership for administrative package installation.
-- `setup-native.sh` installs the Fedora development toolchain and user-level development state.
 
 ## SSH Aliases
 
-The local SSH configuration uses these aliases:
-
-```text
-myvps-root
-myvps-dev
-```
-
-The VPS address and private keys are intentionally not documented here.
+In the laptop's `~/.ssh/config`, use `myvps-dev` for the development account
+and `myvps-root` for administration.
 
 ## Native Setup
 
-Run these commands on the VPS as `dev` after cloning or updating the repository:
+The current VPS already has the tools installed and the configuration linked.
+Use the existing `~/.dotfiles` checkout when editing active configuration;
+there is no need to rerun the installer for ordinary edits.
+
+On a fresh Fedora installation, run as a non-root user with `sudo` access:
 
 ```bash
-cd ~/dotfiles
-bash setup-native.sh --adopt
-```
-
-Use `--adopt` only when existing files under the home directory should be moved into a timestamped `~/.dotfiles-backup` directory before the symlinks are created. On later runs, use:
-
-```bash
-cd ~/dotfiles
+cd ~/.dot-files
 bash setup-native.sh
 ```
 
-The script installs:
+- `--skip-packages` skips system packages and the OpenCode and Prettier
+  installation steps. Use it if those prerequisites are already installed.
+  The development VPS's `dev` account is not in `wheel`.
+- `--adopt` moves conflicting home files into a timestamped directory under
+  `~/.dotfiles-backup` before creating symlinks. Review existing files such as
+  the VPS's standalone `~/.bashrc` before adopting them.
 
-- Go
+The full setup installs:
+
+- Go and `goimports`
 - Rust and Cargo
 - Node.js and npm
 - Python, pip, and Black
 - Neovim and tmux
 - Git and SSH client tools
 - Compilers and common native build tools
-- Pinned OpenCode V2 and Prettier
+- Pinned OpenCode V2 and Prettier (the [current VPS](OPENCODE-V2.md#contabo-vps)
+  uses OpenCode installed via Bun)
 - tree-sitter-cli and the configured language parsers
 - TPM and the pinned Neovim plugins
 
@@ -106,19 +128,16 @@ From the laptop, the one-command entry point is:
 ssh -t myvps-dev 'tmux new-session -A -s main'
 ```
 
-Inside tmux, work from the project directory:
+Inside tmux, work from the project directory. To edit the VPS's active dotfiles:
 
 ```bash
-cd ~/projects/<project>
+cd ~/.dotfiles
 nvim
 ```
 
-After changing the dotfiles repository:
-
-```bash
-cd ~/dotfiles
-bash setup-native.sh
-```
+After changing the linked tmux configuration, reload it with `Prefix r`
+(`Ctrl-b`, then `r`). See the [tmux status bar](tmux/tmux-cheatsheet.md#your-plugins)
+for CPU, memory, and filesystem usage.
 
 ## OpenCode Authentication
 
@@ -134,9 +153,11 @@ The VPS should use a separate SSH key for GitHub rather than copying the laptop 
 
 ## Optional Docker Files
 
-`Containerfile` and `compose.yaml` remain in the repository for a possible future containerized workflow. They are not required by `setup-native.sh` and should not be started during normal native development.
+The root-level `Containerfile` and `compose.yaml` are for an optional
+containerized development environment and are not required by `setup-native.sh`.
+For the separate gateway and its integrations, see the [Hermes guide](hermes/README.md).
 
-If the earlier container experiment is still running, stop it from `~/dotfiles` with:
+To stop the optional development stack, run this from the checkout used to start it:
 
 ```bash
 docker compose stop

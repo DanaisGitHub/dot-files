@@ -18,11 +18,13 @@ Downloaded plugins, caches, language servers, SSH keys, tokens, and other machin
 OpenCode V2 installation, authentication and rollback are documented in
 [OPENCODE-V2.md](OPENCODE-V2.md).
 
-`~/.config/opencode` links to `~/.dot-files/opencode`. Add global OpenCode files through either path; they are the same files.
+The installer links `~/.config/opencode` to the checkout's `opencode/`
+directory. The examples for a new clone use `~/.dot-files`; the live
+development VPS links to `~/.dotfiles/opencode`.
 
-- Skills: `~/.dot-files/opencode/skills/<name>/SKILL.md`
-- Commands: `~/.dot-files/opencode/command/<name>.md`
-- Local plugins: `~/.dot-files/opencode/plugins/<name>.ts`
+- Skills: `~/.config/opencode/skills/<name>/SKILL.md`
+- Commands: `~/.config/opencode/command/<name>.md`
+- Local plugins: `~/.config/opencode/plugins/<name>.ts`
 
 `package.json` and `package-lock.json` are tracked so local TypeScript plugins can import `@opencode-ai/plugin`. `node_modules`, OAuth credentials, and other runtime state are not tracked. After cloning on a new machine, run `npm ci` in `~/.dot-files/opencode` if local plugins need those dependencies.
 
@@ -60,7 +62,9 @@ cd ~/.dot-files
 bash install.sh --adopt --desktop
 ```
 
-Use `--desktop` only on a machine that runs Ghostty. Omit it on the headless VPS:
+Use `--desktop` only on a machine that runs Ghostty. For a fresh headless
+Fedora installation, see [Native setup](VPS-SETUP.md#native-setup). To link
+only the dotfiles, omit `--desktop`:
 
 ```bash
 cd ~/.dot-files
@@ -104,13 +108,14 @@ Historical workflow research is in
 [AI-WORKFLOW-REVIEW.md](AI-WORKFLOW-REVIEW.md).
 See [suggested dotfile improvements](IMPROVEMENTS.md) for follow-up work.
 
-## Install on the Fedora VPS
+## Development VPS
 
-Run this as the non-root development user on the VPS. It installs the native toolchain, links the configuration, installs TPM, restores OpenCode dependencies, and installs the pinned Neovim plugins:
+The [VPS setup guide](VPS-SETUP.md) records the Fedora Cloud host,
+capacity checks, and the active dotfile links. From the laptop, connect and
+start or reattach to the main tmux session:
 
 ```bash
-cd ~/dotfiles
-bash setup-native.sh --adopt
+ssh -t myvps-dev 'tmux new-session -A -s main'
 ```
 
 The VPS workflow is native rather than container-based:
@@ -119,7 +124,8 @@ The VPS workflow is native rather than container-based:
 Ghostty -> SSH -> tmux -> Neovim/OpenCode
 ```
 
-The Docker `Containerfile` and `compose.yaml` remain available as an optional future development environment, but are not required for the native setup.
+The root-level `Containerfile` and `compose.yaml` are optional for native
+development. The separate [Hermes setup](hermes/README.md) uses rootless Docker.
 
 ## Put it on GitHub
 

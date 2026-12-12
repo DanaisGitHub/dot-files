@@ -1,17 +1,28 @@
 # OpenCode V2
 
-Both native development environments use the release pinned in
-`install-opencode.sh` (currently 2.0.3), installed for the development user at
-`~/.opencode/bin/opencode`.
+## Contabo VPS
 
-## Install or reproduce
+On 2026-12-12, `opencode --version` reported **2.5.1** on the
+[development VPS](VPS-SETUP.md#host-specifications). The shell resolves
+`opencode` to `~/.bun/bin/opencode`, from Bun's global `@opencode/cli` package.
 
-Run as the normal user:
+After connecting with `ssh myvps-dev`, check the active installation and service:
+
+```bash
+command -v opencode
+opencode --version
+opencode service status
+```
+
+## Reproduce the pinned installation
+
+`install-opencode.sh` installs the repository's pinned release (2.0.3) at
+`~/.opencode/bin/opencode`. To reproduce that version, run as the normal user:
 
 ```bash
 bash install-opencode.sh
 hash -r
-opencode --version
+~/.opencode/bin/opencode --version
 ```
 
 The tracked Bash configuration already prepends `~/.opencode/bin` to PATH.
@@ -41,8 +52,9 @@ If a just-started service reports `Integration not found: openai`, let its model
 catalog initialize with `opencode models`, then retry login against that same
 service. This first-start issue was observed during migration.
 
-V2 runs a shared background service by default. After later startup-time config
-changes, restart the client and, when needed, `opencode service restart`.
+V2 uses a shared background service by default. On the current VPS, use
+`opencode reload` to explicitly reload configuration. Changes that require a
+service restart can be applied with `opencode service restart`.
 
 ## Neovim
 
@@ -97,19 +109,19 @@ work, then restore the original executable, configuration and data from the same
 backup. Restore SQLite only with writers stopped and handle its WAL/SHM sidecars
 consistently. Replacing the executable alone does not reverse data migration.
 
-## Verified on 2026-09-13
+## Historical migration checks (2026-09-13)
 
 - Laptop: V2 executable installed; all 272 V1 sessions migrated in the isolated
   database copy. Built-in ChatGPT OAuth, a Go edit/test/vet cycle, session resume,
-  and the Neovim terminal mapping passed. The live database switches on the first
-  V2 launch after the existing V1 clients are closed.
-- Hetzner development account (`ssh myvps-dev`): V2 installed, the old global
+  and the Neovim terminal mapping passed. The migration plan called for
+  closing the V1 clients before launching V2 against the live database.
+- Previous VPS development account: V2 installed, the old global
   `opencode-ai` package removed, and both existing development-account sessions
   migrated. ChatGPT was reauthenticated using device login. A Go edit/test/vet
   cycle and session resume after a service restart passed; database quick-check
   and Neovim startup passed.
-- A separately running root-owned V1 client predates this migration. Its process
-  is not the development account's V2 service. Development now uses `myvps-dev`.
+- A root-owned V1 client on the previous VPS predated the migration and ran
+  separately from the development account's V2 service.
 - Service configuration is machine-local and ignored by Git because it may
   contain server credentials.
 

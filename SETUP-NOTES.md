@@ -21,4 +21,10 @@ Track shared dotfile decisions and changes specific to each machine.
 
 ### Work laptop
 
-### Fedora VPS
+### Development VPS
+
+- Connect with `ssh myvps-dev`. The active Neovim, tmux, and OpenCode links
+  point into `~/.dotfiles`; generic clone instructions use `~/.dot-files`.
+- See the [host specifications and capacity checks](VPS-SETUP.md#host-specifications)
+  for CPU, RAM, zram swap, and the shared Btrfs filesystem.
+- [OpenCode on the VPS](OPENCODE-V2.md#contabo-vps) runs from Bun's global installation.

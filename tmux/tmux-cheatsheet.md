@@ -181,6 +181,10 @@ memory use `vmstat` and `free` until `tmux-cpu` is installed. At 120 columns
 or wider, the bar also shows the date and, with `tmux-net-speed` installed,
 download and upload rates. Press `Prefix r` to reload without restarting tmux.
 
+On the [development VPS](../VPS-SETUP.md#host-specifications), `DISK` measures
+the Btrfs filesystem shared by `/`, `/home`, and `/var`. Run `df -hT /`
+to see its capacity and free space.
+
 Your installed plugins provide these workflows:
 
 | Key | Plugin | What it does |
@@ -250,9 +254,9 @@ tmux show-options -g            # Inspect global options
 tmux list-keys                  # Inspect active key bindings
 ```
 
-If `Prefix r` says the config cannot be found, your installed symlink may use
-`~/.tmux.conf` while this repository stores the source at
-`dotfiles/tmux/tmux.conf`. Reload the path that actually exists.
+If `Prefix r` cannot find the config, check where `~/.tmux.conf` points with
+`readlink -f ~/.tmux.conf`. The live VPS uses `~/.dotfiles/tmux/tmux.conf`;
+the generic clone path is `~/.dot-files/tmux/tmux.conf`.
 
 ## Memorize These First
 
