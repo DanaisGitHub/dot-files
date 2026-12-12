@@ -1,0 +1,26 @@
+{
+	admin off
+	auto_https off
+	persist_config off
+}
+
+:8080 {
+	@mcp {
+		path /mcp/
+		method POST GET DELETE
+		header Authorization "Bearer {$RELAY_KEY}"
+	}
+	handle @mcp {
+		rewrite * /mcp/?
+		reverse_proxy https://api.githubcopilot.com {
+			header_up Host api.githubcopilot.com
+			header_up Authorization "Bearer {env.GH_OAUTH}"
+			header_up -X-MCP-*
+			header_up X-MCP-Toolsets "context,repos,issues,pull_requests,actions"
+			header_up -Cookie
+			header_up -Proxy-Authorization
+			flush_interval -1
+		}
+	}
+	respond 403
+}

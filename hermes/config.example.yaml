@@ -1,0 +1,56 @@
+# Non-secret settings only. The installer adds the optional OAuth catalog,
+# the local stdio tools and any private endpoints chosen during setup.
+model:
+  provider: openai-codex
+  default: gpt-6.2-sol
+  base_url: https://chatgpt.com/backend-api/codex
+agent:
+  reasoning_effort: medium
+terminal:
+  lifetime_seconds: 300
+skills:
+  creation_nudge_interval: 15
+code_execution:
+  timeout: 300
+  max_tool_calls: 50
+display:
+  cleanup_progress: false
+group_sessions_per_user: true
+platform_toolsets:
+  cli: [hermes-cli]
+  telegram: [hermes-telegram]
+  discord: [hermes-discord]
+  whatsapp: [hermes-whatsapp]
+  slack: [hermes-slack]
+  signal: [hermes-signal]
+mcp:
+  auto_reload_on_config_change: true
+  discovery_concurrency: 4
+mcp_servers:
+  notion:
+    url: https://mcp.notion.com/mcp
+    auth: oauth
+    oauth: {timeout: 360, redirect_port: 27890, scope: default}
+    enabled: false
+  cloudflare-api:
+    url: https://mcp.cloudflare.com/mcp
+    auth: oauth
+    oauth:
+      timeout: 360
+      redirect_port: 27890
+      scope: offline_access user:read account:read zone.read dns.read
+    enabled: false
+  railway:
+    url: https://mcp.railway.com
+    auth: oauth
+    oauth:
+      client_name: Hermes Agent
+      timeout: 600
+      scope: openid offline_access workspace:member
+    enabled: false
+  shopify:
+    url: https://setup.shopify.com/mcp
+    tools:
+      include: [search_docs_chunks]
+      prompts: false
+      resources: false

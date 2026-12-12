@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+set -eu
+cd "$(dirname "$0")"
+docker_cmd=(docker --context rootless)
+compose=("${docker_cmd[@]}" compose)
+if [[ $("${docker_cmd[@]}" inspect -f '{{.State.Running}}:{{range .Mounts}}{{if eq .Destination "/opt/data"}}{{.Name}}{{end}}{{end}}' hermes) != true:hermes-data ]]; then
+    echo 'Expected running container hermes with volume hermes-data.' >&2
+    exit 1
+fi
+"${compose[@]}" run --rm -T --user 0:0 --entrypoint /bin/sh manager -ec 'chown 10000:10000 /control && chmod 700 /control'
+if ! "${compose[@]}" run --rm manager pair; then
+    echo 'Manager pairing did not finish. Run ./setup again to retry.' >&2
+    exit 1
+fi
+"${compose[@]}" up -d manager
+echo 'Manager started. Open its private Telegram chat. Send /start to see the setup button again.'

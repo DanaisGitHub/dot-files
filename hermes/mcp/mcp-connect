@@ -1,0 +1,357 @@
+#!/usr/bin/env python3
+"""Temporary sign-in page. Reach it from the browser over SSH -L 27890:127.0.0.1:27890."""
+import contextlib
+import errno
+from getpass import getpass
+import html
+from http.cookies import SimpleCookie
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+import json
+import os
+from pathlib import Path
+import secrets
+import select
+import shutil
+import subprocess
+import sys
+import tempfile
+import threading
+import time
+from urllib.parse import parse_qs, urlsplit
+
+os.umask(0o077)
+HERE = Path.home() / '.local/share/personal-mcp'
+sys.path.insert(0, str(HERE))
+from catalog import SERVICES
+STATE = HERE / 'checks.json'
+OVERLAY = Path.home() / '.opencode/opencode.json'
+ROOT = '/opt/data/personal-mcp/'
+DOCKER = [shutil.which('docker') or 'docker', '--context', 'rootless', 'exec', '-i', '-u', 'hermes',
+          '-w', '/opt/hermes', 'hermes', '/opt/hermes/.venv/bin/python']
+HOST = '127.0.0.1:27890'
+ORIGIN = 'http://' + HOST
+ENTRANCE = '/open/' + secrets.token_urlsafe(32)
+COOKIE = secrets.token_urlsafe(32)
+GOOGLE = ('gmail', 'google-calendar', 'google-drive')
+PROVIDERS = {
+    **{name: (label, auth_host) for name, (label, _, auth_host) in SERVICES.items()},
+    'notion': ('Notion', 'mcp.notion.com'),
+    'cloudflare-api': ('Cloudflare', 'mcp.cloudflare.com'),
+    'google': ('Gmail, Calendar & Drive', 'accounts.google.com'),
+    'spotify': ('Spotify', 'accounts.spotify.com'),
+    'railway': ('Railway', 'backboard.railway.com'),
+}
+nextcloud_host = HERE / 'nextcloud-host'
+if nextcloud_host.is_file():
+    PROVIDERS['nextcloud'] = ('Nextcloud', nextcloud_host.read_text().strip())
+EXTRA = {
+    'google': '''<p><a href="https://console.cloud.google.com/auth/overview/personal?apis=ws,wsmcp,tasksmcp&amp;clientType=desktop&amp;isAgent=true" target="_blank" rel="noreferrer">Set up Google personal mode ↗</a>.
+    Select Desktop app and keep “Use this client for an AI-powered agent” checked. Enter the two values here.</p>
+    <label>Google client ID<input name="client_id" required autocomplete="off" placeholder="…apps.googleusercontent.com"></label>
+    <label>Client secret<input name="client_secret" type="password" required autocomplete="off"></label>''',
+    'spotify': '''<p><a href="https://developer.spotify.com/dashboard" target="_blank" rel="noreferrer">Open Spotify Developer Dashboard ↗</a>.
+    Use a Personal Web API app with Spotify Premium. Add this exact redirect URI:</p><code>http://127.0.0.1:27890/callback</code>
+    <label>Spotify client ID<input name="client_id" required maxlength="32" minlength="32" autocomplete="off"></label>''',
+    'cloudflare-api': '<p>Read access to your account, zones and DNS records.</p>',
+}
+lock = threading.Lock()
+pending = None
+
+
+def read_json(path):
+    return json.loads(path.read_text()) if path.exists() else {}
+
+
+def write_json(path, data):
+    with tempfile.NamedTemporaryFile(mode='w', dir=path.parent, delete=False) as f:
+        json.dump(data, f, ensure_ascii=False, indent=2)
+        f.write('\n')
+    os.replace(f.name, path)
+
+
+def activate(verified):
+    allowed = (set(PROVIDERS) | set(GOOGLE) | {'github', 'affine'}) - {'google'}
+    if not set(verified) <= allowed:
+        raise ValueError('Unexpected MCP name')
+    OVERLAY.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+    config = read_json(OVERLAY)
+    servers = config.setdefault('mcp', {}).setdefault('servers', {})
+    for name in verified:
+        args = [ROOT + 'music.py'] if name == 'spotify' else [ROOT + 'accounts.py', 'serve', name]
+        entry = {'type': 'local', 'command': DOCKER + args, 'protocol': 'legacy', 'timeout': {'startup': 45000}}
+        if name in servers and servers[name] != entry:
+            raise ValueError('OpenCode override already exists')
+        servers[name] = entry
+    if servers and config != read_json(OVERLAY):
+        write_json(OVERLAY, config)
+    if verified:
+        write_json(STATE, {**read_json(STATE), **verified})
+
+
+def stop():
+    global pending
+    if pending:
+        _, _, _, proc = pending
+        pending = None
+        with contextlib.suppress(BrokenPipeError):
+            proc.stdin.close()
+        try:
+            proc.wait(timeout=3)
+        except subprocess.TimeoutExpired:
+            proc.terminate()
+            proc.wait(timeout=5)
+        proc.stdout.close()
+
+
+def exchange(proc, data, timeout):
+    proc.stdin.write(json.dumps(data) + '\n')
+    proc.stdin.flush()
+    if not select.select([proc.stdout], [], [], timeout)[0]:
+        raise TimeoutError('Provider did not answer')
+    line = proc.stdout.readline()
+    if not line:
+        raise RuntimeError('Login worker exited')
+    return json.loads(line)
+
+
+def start(name, form):
+    global pending
+    stop()
+    proc = subprocess.Popen(DOCKER + [ROOT + 'accounts.py', 'login', name], text=True,
+                            stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
+    pending = (name, '', time.monotonic(), proc)
+    result = exchange(proc, form, 45)
+    if 'url' not in result:
+        raise ValueError('Cannot start authorization')
+    dest = urlsplit(result['url'])
+    query = parse_qs(dest.query)
+    if (dest.scheme != 'https' or dest.netloc != PROVIDERS[name][1] or not query.get('state') or
+            query.get('redirect_uri') != [ORIGIN + '/callback'] or query.get('code_challenge_method') != ['S256']):
+        raise ValueError('Unrecognized authorization endpoint')
+    pending = (name, query['state'][0], time.monotonic(), proc)
+    return result['url']
+
+
+def record(result):
+    verified = result.get('verified', {})
+    if verified:
+        activate(verified)
+    notes = [f'{name}: {check}' for name, check in verified.items()]
+    notes.extend(f'{name}: check failed ({error})' for name, error in result.get('failed', {}).items())
+    if result.get('error'):
+        notes.append('Authorization failed: ' + result['error'])
+    return '; '.join(notes) or 'No account authorized.'
+
+
+def check(name):
+    result = subprocess.run(DOCKER + [ROOT + 'accounts.py', 'check', name], timeout=110,
+                            capture_output=True, text=True)
+    return record(json.loads(result.stdout))
+
+
+def terminal_authorize(name, fields):
+    try:
+        print('\nOpen in your browser:\n' + start(name, fields))
+        print('\nAfter approval, a 127.0.0.1 connection error is expected here.')
+        print('Copy the complete URL from the address bar and paste it below. Enter skips.')
+        value = getpass('Redirect URL (hidden): ').strip()
+        if not value:
+            return
+        parsed = urlsplit(value)
+        data = {k: v[0] for k, v in parse_qs(parsed.query).items() if k in ('code','state','iss','error')}
+        if (parsed.scheme != 'http' or parsed.netloc != HOST or parsed.path != '/callback' or
+                not secrets.compare_digest(data.get('state', '').encode(), pending[1].encode()) or not data.get('code')):
+            print('Invalid or cancelled redirect. Start a new sign-in.')
+            return
+        print(record(exchange(pending[3], data, 110)))
+    except Exception as exc:
+        print(f'Could not complete sign-in ({type(exc).__name__}).')
+    finally:
+        stop()
+
+
+def terminal(account=None):
+    """For a session already on the VPS, with no SSH port forwarding."""
+    if not sys.stdin.isatty():
+        sys.exit('Run this command in your interactive VPS terminal.')
+    names = list(PROVIDERS)
+    try:
+        if account:
+            if account in read_json(STATE):
+                print(check(account))
+            else:
+                terminal_authorize(account, {})
+            return
+        while True:
+            tested = read_json(STATE)
+            print('\nHermes + OpenCode · sign in once per account. Enter a name or number.')
+            print('Choose a saved account to verify it. Prefix a name with + to reauthorize.')
+            for i, name in enumerate(names, 1):
+                keys = GOOGLE if name == 'google' else (name,)
+                marker = ' [saved]' if all(k in tested for k in keys) else ''
+                print(f'{i:2}. {name}{marker}')
+            choice = input('Account (Enter quits): ').strip().lower()
+            if not choice:
+                return
+            force = choice.startswith('+')
+            choice = choice.removeprefix('+')
+            if choice in names:
+                name = choice
+            elif choice in {str(i) for i in range(1, len(names) + 1)}:
+                name = names[int(choice) - 1]
+            else:
+                continue
+            fields = {}
+            if not force and (name in tested or (name == 'google' and all(k in tested for k in GOOGLE))):
+                print(check(name))
+                continue
+            if name == 'google':
+                print('Desktop app, AI-powered agent: https://console.cloud.google.com/auth/overview/personal?apis=ws,wsmcp,tasksmcp&clientType=desktop&isAgent=true')
+                fields['client_id'] = input('Google client ID: ').strip()
+                fields['client_secret'] = getpass('Google client secret (hidden): ')
+            if name == 'spotify':
+                print('Spotify Personal Web API: https://developer.spotify.com/dashboard')
+                print('Register this redirect URI: ' + ORIGIN + '/callback')
+                fields['client_id'] = input('Spotify client ID: ').strip()
+            terminal_authorize(name, fields)
+    except (EOFError, KeyboardInterrupt):
+        print()
+
+
+def page(message=''):
+    tested = read_json(STATE)
+    cards = []
+    for name, (title, _) in PROVIDERS.items():
+        keys = GOOGLE if name == 'google' else (name,)
+        complete = all(k in tested for k in keys)
+        details = ' · '.join(html.escape(f'{key}: {tested[key]}') for key in keys if key in tested)
+        controls = ''
+        if not complete:
+            controls += f'<form method="post" action="/connect/{name}">{EXTRA.get(name,"")}<button>Connect {title}</button></form>'
+        controls += f'<form method="post" action="/check/{name}"><button>Check saved access</button></form>'
+        cards.append(f'<section><h2>{title}</h2><small>{details}</small>{controls}</section>')
+    initial = ', '.join(k for k in ('affine', 'github') if k in tested)
+    return f"""<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Connect your accounts</title><style>
+    body{{font:16px/1.5 system-ui,sans-serif;background:#f3f6f8;color:#17252b;margin:2rem auto;max-width:620px;padding:0 1rem 3rem}}
+    h1,h2{{line-height:1.15;margin:.4rem 0}}h2{{font-size:1.22rem}}section,aside{{background:white;border:1px solid #d8e0e6;border-radius:14px;padding:1.3rem;margin:1rem 0}}
+    p{{margin:.5rem 0}}small,a{{color:#086457}}aside{{background:#e3f5ef;overflow-wrap:anywhere}}aside:empty{{display:none}}
+    code{{background:#f2f5f8;overflow-wrap:anywhere}}input,button{{font:inherit;border-radius:8px;padding:.55rem .85rem}}
+    button{{margin-top:.8rem;color:white;border:0;background:#10594f;cursor:pointer}}button:hover{{background:#123f3a}}
+    label,input{{display:block}}label{{margin-top:.7rem}}input{{width:100%;box-sizing:border-box;border:1px solid #bcc9d0}}</style>
+    <small>HERMES + OPENCODE</small><h1>Connect your accounts</h1>
+    <p>Keep SSH open. Connect one at a time in this browser. Each successful sign-in is saved on your VPS.</p>
+    <p>Verified separately: {initial or 'none'}</p><aside>{html.escape(message)}</aside>
+    {''.join(cards)}<p>When finished, close this tab and press Ctrl+C in the SSH terminal.</p></html>"""
+
+
+class Handler(BaseHTTPRequestHandler):
+    # Never log OAuth codes, the access URL, or submitted credentials.
+    def log_message(self, *args):
+        pass
+
+    def setup(self):
+        super().setup()
+        self.connection.settimeout(12)
+
+    def reply(self, body='', status=200, redirect=None, cookie=False):
+        data = body.encode()
+        self.send_response(303 if redirect else status)
+        self.send_header('Cache-Control', 'no-store')
+        self.send_header('Referrer-Policy', 'no-referrer')
+        self.send_header('Content-Security-Policy', "default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'")
+        self.send_header('Content-Type', 'text/html; charset=utf-8')
+        self.send_header('Content-Length', str(len(data)))
+        if cookie:
+            self.send_header('Set-Cookie', f'personal_mcp={COOKIE}; Path=/; HttpOnly; SameSite=Lax')
+        if redirect:
+            self.send_header('Location', redirect)
+        self.end_headers()
+        self.wfile.write(data)
+
+    def do_GET(self):
+        if self.headers.get('Host') != HOST:
+            return self.reply('Invalid host.', 403)
+        url = urlsplit(self.path)
+        if self.command == 'GET' and secrets.compare_digest(url.path.encode(), ENTRANCE.encode()):
+            return self.reply(redirect='/', cookie=True)
+        token = SimpleCookie(self.headers.get('Cookie', '')).get('personal_mcp')
+        if not token or not secrets.compare_digest(token.value.encode(), COOKIE.encode()):
+            return self.reply('Open the private link from the SSH terminal in this browser.', 403)
+        if self.command == 'GET' and url.path == '/':
+            return self.reply(page(self.server.message))
+        with lock:
+            try:
+                if self.command == 'POST' and self.headers.get('Origin') == ORIGIN:
+                    _, action, name = url.path.split('/')
+                    if name not in PROVIDERS:
+                        return self.reply('Invalid account.', 404)
+                    size = int(self.headers.get('Content-Length', 0))
+                    if not 0 <= size <= 8192:
+                        return self.reply('Invalid form.', 400)
+                    fields = {k: v[0] for k, v in parse_qs(self.rfile.read(size).decode()).items()}
+                    if action == 'connect':
+                        return self.reply(redirect=start(name, fields))
+                    if action == 'check':
+                        self.server.message = check(name)
+                        return self.reply(redirect='/')
+                if self.command == 'GET' and url.path == '/callback':
+                    data = {k: v[0] for k, v in parse_qs(url.query).items() if k in ('state','code','iss','error')}
+                    if not pending or not secrets.compare_digest(data.get('state', '').encode(), pending[1].encode()):
+                        self.server.message = 'Sign-in expired or superseded. Start again.'
+                    elif data.get('error') or not data.get('code'):
+                        stop()
+                        self.server.message = 'Authorization cancelled. You can retry.'
+                    else:
+                        self.server.message = record(exchange(pending[3], data, 110))
+                        stop()
+                    return self.reply(redirect='/')
+                return self.reply('Not found.', 404)
+            except Exception as exc:
+                stop()
+                self.server.message = f'Sign-in could not finish ({type(exc).__name__}). Check your details and retry.'
+                return self.reply(redirect='/')
+
+    do_POST = do_GET
+
+
+class Server(ThreadingHTTPServer):
+    message = ''
+
+    def service_actions(self):
+        if pending and time.monotonic() - pending[2] > 295 and lock.acquire(blocking=False):
+            try:
+                if pending and time.monotonic() - pending[2] > 295:
+                    stop()
+            finally:
+                lock.release()
+
+
+if __name__ == '__main__':
+    if sys.argv[1:] == ['terminal']:
+        terminal()
+    elif len(sys.argv) == 2 and sys.argv[1] in (*SERVICES, 'railway'):
+        terminal(sys.argv[1])
+    elif len(sys.argv) == 3 and sys.argv[1] == 'check' and sys.argv[2] in (*PROVIDERS, 'affine', 'github'):
+        print(check(sys.argv[2]))
+    elif len(sys.argv) == 1:
+        try:
+            server = Server(('127.0.0.1', 27890), Handler)
+        except OSError as exc:
+            if exc.errno != errno.EADDRINUSE:
+                raise
+            if not sys.stdin.isatty():
+                sys.exit('Port 27890 is busy. Run ~/.local/bin/mcp-connect terminal in your VPS terminal.')
+            print('Port 27890 is busy. Switching to terminal sign-in. No SSH tunnel needed.')
+            terminal()
+        else:
+            with server:
+                print(f'Open this private link in Zen:\n{ORIGIN}{ENTRANCE}\nKeep SSH open. Press Ctrl+C when finished.', flush=True)
+                try:
+                    server.serve_forever()
+                except KeyboardInterrupt:
+                    pass
+                finally:
+                    stop()
+    else:
+        sys.exit('Usage: mcp-connect [terminal | SERVICE | check SERVICE]')

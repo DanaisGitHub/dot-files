@@ -1,0 +1,14 @@
+[Unit]
+Description=Start the shared OpenCode service at login or boot
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+WorkingDirectory=%h
+Environment=PATH=%h/.bun/bin:%h/.local/bin:%h/go/bin:%h/.cargo/bin:/usr/local/bin:/usr/bin
+ExecStart=/usr/bin/env opencode service start
+Restart=on-failure
+RestartSec=15s
+
+[Install]
+WantedBy=default.target

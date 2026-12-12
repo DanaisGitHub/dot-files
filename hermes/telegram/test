@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+set -eu
+cd "$(dirname "$0")"
+image=$(docker --context rootless compose config --images)
+docker --context rootless run --rm --network none --user 10000:10000 \
+    --read-only --tmpfs /tmp:mode=1777 --tmpfs /opt/data:mode=0700,uid=10000,gid=10000 \
+    --tmpfs /control:mode=0700,uid=10000,gid=10000 -e HOME=/tmp -e HERMES_TEST_SANDBOX=1 \
+    -v "$PWD/app:/app:ro,z" -v "$PWD/tests.py:/tests.py:ro,Z" \
+    --entrypoint /opt/hermes/.venv/bin/python "$image" /tests.py

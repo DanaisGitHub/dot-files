@@ -1,0 +1,48 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+if [[ ! -t 1 ]]; then
+    echo "Run opencode-phone in a private terminal to see the pairing QR code." >&2
+    exit 1
+fi
+
+oc="$(command -v opencode)"
+backend="$("$oc" service status)"
+if [[ ! "$backend" =~ ^http://127\.0\.0\.1:[0-9]+$ ]] ||
+   [[ "$(curl --noproxy '*' -sS --max-time 5 -o /dev/null -w '%{http_code}' "$backend/api/info")" != 401 ]]; then
+    echo "Expected the authenticated OpenCode service at $backend. Check opencode service status." >&2
+    exit 1
+fi
+
+if [[ $(tailscale status --json | jq -r .BackendState) != Running ]]; then
+    echo '1. Sign in to Tailscale on your phone. Scan the VPS login code with your camera.'
+    echo '   Approve dev-vps using the same personal Tailscale account.'
+    sudo -n tailscale up --hostname=dev-vps --accept-dns=false --accept-routes=false --ssh=false --qr
+fi
+
+host=$(tailscale status --json | jq -er 'select(.BackendState == "Running") | .Self.DNSName | rtrimstr(".") | select(length > 0)')
+config=$(tailscale serve status --json)
+if [[ "$config" == '{}' ]]; then
+    echo '2. If Tailscale asks, open its link to enable private HTTPS (Serve).'
+    sudo -n tailscale serve --bg --https=443 "$backend"
+    config=$(tailscale serve status --json)
+fi
+
+if ! jq -e --arg site "$host:443" --arg url "$backend" '
+    .TCP["443"].HTTPS == true and
+    .Web[$site].Handlers["/"].Proxy == $url and
+    .AllowFunnel[$site] != true' <<<"$config" >/dev/null; then
+    echo 'Unexpected Tailscale configuration. Check tailscale serve status before pairing.' >&2
+    exit 1
+fi
+
+while true; do
+    clear
+    printf 'With Tailscale connected, scan this QR code with your phone camera.\n'
+    printf 'Open in your browser. Bookmark https://%s/ after sign-in.\n\n' "$host"
+    "$oc" pair --url "https://$host"
+    printf '\n'
+    read -r -p 'Expired? Press Enter for a fresh QR code. Type q then Enter when done: ' answer
+    [[ -z "$answer" ]] || break
+done
+clear

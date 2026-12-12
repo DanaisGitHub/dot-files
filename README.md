@@ -9,6 +9,7 @@ Portable configuration for the development environment.
 - `shell/`: Bash startup files.
 - `ghostty/config`: local desktop terminal configuration.
 - `opencode/`: global OpenCode configuration, commands, skills, local plugins, and Node dependency manifest.
+- [`hermes/`](hermes/README.md): optional rootless Docker gateway, owner-only Telegram assistants, shared MCP sign-in, and OpenCode planning and phone access.
 
 Downloaded plugins, caches, language servers, SSH keys, tokens, and other machine-specific state are deliberately excluded. Neovim bootstraps `lazy.nvim` and restores plugins from `lazy-lock.json` when it starts. Install tmux plugins with TPM after installing the configuration.
 

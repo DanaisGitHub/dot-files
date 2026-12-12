@@ -21,3 +21,19 @@ opencode/service.jsonc
 
 # Optional per-machine MCP servers; OpenCode merges this over opencode.json.
 /opencode/opencode.jsonc
+
+# Hermes: only source, templates and offline tests belong here.
+/hermes/**/.env*
+/hermes/**/*.env
+/hermes/**/__pycache__/
+/hermes/**/*.pyc
+/hermes/**/config.yaml
+/hermes/**/config.*.yaml
+!/hermes/config.example.yaml
+/hermes/**/*.json
+/hermes/**/*.db*
+/hermes/**/mcp-tokens/
+/hermes/**/data/
+/hermes/**/control/
+/hermes/**/*.log
+/hermes/**/*.tar*

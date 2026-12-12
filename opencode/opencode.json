@@ -335,6 +335,10 @@
         "type": "remote",
         "url": "https://mcp.posthog.com/mcp"
       },
+      "railway": {
+        "type": "remote",
+        "url": "https://mcp.railway.com"
+      },
       "sentry": {
         "type": "remote",
         "url": "https://mcp.sentry.dev/mcp"
@@ -358,6 +362,10 @@
       "supabase": {
         "type": "remote",
         "url": "https://mcp.supabase.com/mcp"
+      },
+      "tailscale-docs": {
+        "type": "remote",
+        "url": "https://tailscale.mcp.kapa.ai/"
       },
       "vercel": {
         "type": "remote",

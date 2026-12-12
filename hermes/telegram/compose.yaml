@@ -1,0 +1,25 @@
+name: hermes-telegram
+services:
+  manager:
+    image: nousresearch/hermes-agent@sha256:08cb9e4a747055943ab6e7d9c3940c1a622cd032e7bf2f0c63cf9afcb080158a
+    entrypoint: ["/opt/hermes/.venv/bin/python", "-u", "/app/manager.py"]
+    command: ["run"]
+    user: "10000:10000"
+    restart: unless-stopped
+    init: true
+    read_only: true
+    security_opt: ["no-new-privileges:true"]
+    tmpfs: ["/tmp:mode=1777"]
+    environment:
+      HOME: /tmp
+      HERMES_HOME: /opt/data
+    volumes:
+      - ./app:/app:ro,z
+      - hermes:/opt/data
+      - control:/control
+volumes:
+  hermes:
+    external: true
+    name: hermes-data
+  control:
+    name: hermes-telegram-control
