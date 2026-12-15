@@ -178,8 +178,8 @@ command -v wl-copy
 
 The status bar shows CPU, memory, root disk usage, and the time. CPU and
 memory use `vmstat` and `free` until `tmux-cpu` is installed. At 120 columns
-or wider, the bar also shows the date and, with `tmux-net-speed` installed,
-download and upload rates. Press `Prefix r` to reload without restarting tmux.
+or wider, the bar also shows the date. Press `Prefix r` to reload without
+restarting tmux.
 
 On the [development VPS](../VPS-SETUP.md#host-specifications), `DISK` measures
 the Btrfs filesystem shared by `/`, `/home`, and `/var`. Run `df -hT /`
