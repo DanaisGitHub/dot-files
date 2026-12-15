@@ -33,6 +33,8 @@ When helping with this setup:
 | Treesitter | Structural highlighting and folding | Read code and collapse irrelevant sections |
 | Conform | Formats code | Understand formatting on save and manual formatting |
 | Fugitive | Git operations inside Neovim | Inspect the working tree and review diffs |
+| Gitsigns | Changed-line signs and single-hunk preview, staging and reset | Accept or discard one hunk of an agent's edit |
+| Diffview | All changed files side by side in one tab | Review a whole change before committing |
 | Undotree | Displays branching undo history | Recover an earlier edit without guessing |
 | CodeCompanion | Editor chat configured for OpenCode over ACP | Ask about selected code; distinguish editor chat from terminal sessions |
 | tmux | Persistent terminal sessions, windows and panes | Move between editor, agent and tests |
@@ -91,11 +93,14 @@ Control-key mappings overlap with other useful editor/terminal conventions.
 ### 4. Review an agent's changes
 
 1. Give OpenCode a scoped task and the expected behavior.
-2. Return to Neovim and refresh externally changed files with `:checktime`.
+2. Return to Neovim. Externally changed files reload when Neovim regains focus
+   or you switch buffers; `:checktime` forces a check.
    Neovim protects locally modified buffers from silent replacement.
-3. Use `:Git` to open Fugitive status. On a changed file, `=` toggles its inline
-   diff. Use `:q` to close the status window.
-4. Open changed code, follow definitions and inspect associated tests.
+3. Press `Space gd` to review every changed file in Diffview (`Space gq`
+   closes it), or use `:Git` to open Fugitive status. On a changed file, `=`
+   toggles its inline diff. Use `:q` to close the status window.
+4. Open changed code, follow definitions and inspect associated tests. In a
+   changed file, `]h` and `[h` jump between hunks and `Space hp` previews one.
 5. Run the project's documented verification commands in a tmux pane.
 6. Ask a focused question about any implementation or domain detail you do not
    understand. Agent output is useful material to read and investigate.
@@ -144,7 +149,6 @@ does not create that familiarity.
 | Candidate | When it is useful |
 | --- | --- |
 | Which-key plus mapping descriptions | Forgetting available shortcuts; the most directly relevant learning aid |
-| Gitsigns | Wanting changed-line indicators, hunk previews and selective staging |
 | Persistent undo | Wanting undo history to survive editor restarts; `undofile` was off at review time |
 | More Telescope mappings | Ready to use live grep, buffers, recent files, symbols and diagnostics |
 | Mini surround and Mini AI | Comfortable with basic operators and ready for richer text objects; Mini AI is not an AI agent |
@@ -154,9 +158,9 @@ does not create that familiarity.
 | DAP with Go support | Actually needing breakpoints and variable inspection |
 | Neotest with a Go adapter | Repeatedly wanting focused tests inside the editor instead of a terminal |
 
-External-file refresh and discoverable mappings deserve attention before
-another AI integration. Any unified tmux/Neovim navigation bindings must account
-for the existing Harpoon shortcuts.
+Discoverable mappings deserve attention before another AI integration. Any
+unified tmux/Neovim navigation bindings must account for the existing Harpoon
+shortcuts.
 
 ### OpenCode
 

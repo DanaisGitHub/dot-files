@@ -253,6 +253,23 @@ Fugitive commands:
 :GBlame            show line-by-line blame
 ```
 
+Reviewing changes (Gitsigns and Diffview):
+
+| Key | Action |
+| --- | --- |
+| `]h` / `[h` | Next / previous changed hunk |
+| `Space hp` | Preview the hunk under the cursor |
+| `Space hs` | Stage the hunk (again to unstage) |
+| `Space hr` | Discard the hunk (restore the staged version) |
+| `Space hb` | Blame the current line |
+| `Space gd` | Diffview: every uncommitted change in one tab |
+| `Space gh` | Diffview: history of the current file |
+| `Space gq` | Close Diffview |
+
+`:DiffviewOpen main...HEAD` reviews everything a branch adds. Files changed on
+disk by an agent reload automatically when Neovim regains focus, unless the
+buffer has unsaved edits.
+
 Undotree:
 
 ```text

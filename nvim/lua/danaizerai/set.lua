@@ -26,6 +26,16 @@ vim.opt.sidescrolloff = 8
 -- Fast update time
 vim.opt.updatetime = 50
 
+-- Reload buffers changed on disk by agents or other tools
+vim.opt.autoread = true
+vim.api.nvim_create_autocmd({ "FocusGained", "BufEnter", "CursorHold" }, {
+  callback = function()
+    if vim.fn.getcmdwintype() == "" then
+      vim.cmd.checktime()
+    end
+  end,
+})
+
 -- Leader key
 vim.g.mapleader = " "
 
