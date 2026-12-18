@@ -30,6 +30,7 @@ When helping with this setup:
 | Telescope | Searches for files and other editor information | Find a file and search project text |
 | Harpoon 2 | Keeps a short list of frequently used files | Switch between implementation, tests and related code |
 | Language servers | Definitions, references, rename, diagnostics and completion | Navigate and understand unfamiliar code |
+| [Go debugger](README.md#go-debugging-in-neovim) | Delve, nvim-dap, nvim-dap-go and nvim-dap-ui | [Pause a test, inspect variables and follow the call stack](nvim/nvim-cheatsheet.md#go-debugging) |
 | Treesitter | Structural highlighting and folding | Read code and collapse irrelevant sections |
 | Conform | Formats code | Understand formatting on save and manual formatting |
 | Fugitive | Git operations inside Neovim | Inspect the working tree and review diffs |
@@ -155,7 +156,6 @@ does not create that familiarity.
 | Oil | Finding directory browsing and file moves cumbersome with netrw |
 | Mini statusline | Needing clearer mode, file and diagnostic information |
 | A Fugitive diff shortcut | Regularly reviewing changes; use the installed tool first |
-| DAP with Go support | Actually needing breakpoints and variable inspection |
 | Neotest with a Go adapter | Repeatedly wanting focused tests inside the editor instead of a terminal |
 
 Discoverable mappings deserve attention before another AI integration. Any

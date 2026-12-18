@@ -113,6 +113,20 @@ require("lazy").setup({
     },
   },
 
+  -- Go debugging
+  {
+    'mfussenegger/nvim-dap',
+    ft = 'go',
+    dependencies = {
+      'leoluz/nvim-dap-go',
+      'rcarriga/nvim-dap-ui',
+      'nvim-neotest/nvim-nio',
+    },
+    config = function()
+      require('danaizerai.dap').setup()
+    end,
+  },
+
   -- Conform (formatter)
   {
     'stevearc/conform.nvim',

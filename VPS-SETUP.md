@@ -74,7 +74,7 @@ bash setup-native.sh
 
 The full setup installs:
 
-- Go and `goimports`
+- Go, `goimports` and [Delve for Neovim debugging](README.md#go-debugging-in-neovim)
 - Rust and Cargo
 - Node.js and npm
 - Python, pip, and Black

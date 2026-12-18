@@ -108,6 +108,28 @@ Historical workflow research is in
 [AI-WORKFLOW-REVIEW.md](AI-WORKFLOW-REVIEW.md).
 See [suggested dotfile improvements](IMPROVEMENTS.md) for follow-up work.
 
+## Go debugging in Neovim
+
+`gopls` explains code as you edit it. The debugger shows what happens when
+you run it. Opening a Go file loads the debugging plugins.
+
+| Tool | Purpose |
+| --- | --- |
+| Delve (`dlv`) | Runs the Go program or test, stops at breakpoints and reads variables, goroutines and stack frames. |
+| `nvim-dap` | Connects Neovim to Delve using the Debug Adapter Protocol. Controls breakpoints, stepping and execution. |
+| `nvim-dap-go` | Starts Delve locally, provides Go launch options and finds the test under the cursor. |
+| `nvim-dap-ui` | Displays variables, watches, breakpoints, call stacks and the debugger console. |
+| `nvim-nio` | Runs asynchronous tasks for the debugger UI. |
+| Tree-sitter Go parser | Identifies Go tests and subtests for `nvim-dap-go`. |
+| Mason | Installs `delve` and adds `dlv` to Neovim's `PATH`. |
+
+`setup-native.sh` installs Delve through Mason unless `dlv` is already
+available. For a symlink-only install, put Go on your `PATH`, restart Neovim
+and run `:MasonInstall delve` if `:echo exepath('dlv')` is empty.
+The plugin versions are pinned in `nvim/lazy-lock.json`.
+
+Start with [breakpoints, Go tests and stack traces](nvim/nvim-cheatsheet.md#go-debugging).
+
 ## Development VPS
 
 The [VPS setup guide](VPS-SETUP.md) records the Fedora Cloud host,

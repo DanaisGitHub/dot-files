@@ -239,6 +239,43 @@ unused imports, and format the file. The Fedora setup and container install
 `go install golang.org/x/tools/cmd/goimports@latest` and make sure `goimports`
 is on your `PATH` before starting Neovim.
 
+## Go debugging
+
+Open a real Go file (`gf` from Diffview) and save your changes. Delve builds
+from disk. Use **Normal mode** for the shortcuts below.
+
+1. Put the cursor on an executable line inside a `Test...` function in a
+   `_test.go` file. Press `Space b b` to set a breakpoint.
+2. Press `Space b t` to debug that test. When it pauses, the highlighted
+   line is about to run. Inspect locals in **Scopes** or place the cursor
+   on a variable and press `Space b e`.
+3. Press `Space b s` to see the goroutines and call stacks. Move with `j`/`k`,
+   press `o` on a frame to inspect its source, or `q` to close the popup.
+4. Press `Space b n` to run one line, `Space b c` to resume, or `Space b q`
+   to stop. The panels close when the session ends.
+
+To debug a program instead, use `Space b c` and choose **Debug Package**
+from a `main` package. If the executable lives beside `go.mod`, choose
+**Debug module (arguments)** from any file in that module and enter arguments
+separated by spaces, for example `-cfgfile /path/to/local.cfg`. This also
+works when Neovim started above the module directory.
+
+| Shortcut | Action |
+| --- | --- |
+| `Space b b` | Set or remove a breakpoint |
+| `Space b c` | Start debugging or continue to the next breakpoint |
+| `Space b t` | Debug the nearest Go test or subtest |
+| `Space b l` | Repeat the last debug session |
+| `Space b n` | Step over a function call |
+| `Space b i` | Step into a function |
+| `Space b o` | Step out to the caller |
+| `Space b e` | Inspect the value under the cursor |
+| `Space b s` | Show goroutines and call stacks |
+| `Space b u` | Hide or show the panels without stopping |
+| `Space b q` | End the debugging session |
+
+See [debugger tools and installation](../README.md#go-debugging-in-neovim).
+
 ## Git and Undo History
 
 Fugitive commands:

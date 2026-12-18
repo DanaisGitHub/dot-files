@@ -99,8 +99,9 @@ fi
 
 (cd "$repo_dir/opencode" && npm ci)
 
-# Restore pinned plugins and wait for their matching parsers to finish installing.
+# Restore pinned plugins, the Go debugger and matching parsers.
 nvim --headless '+Lazy! restore' \
+    '+lua if vim.fn.executable("dlv") == 0 then vim.cmd("MasonInstall --quiet delve") end' \
     '+lua require("danaizerai.treesitter").install():wait(300000)' '+qa'
 
 printf '%s\n' 'Native development environment is ready.'
