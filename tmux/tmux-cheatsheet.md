@@ -205,11 +205,15 @@ TPM commands:
 | `Prefix Alt-u` | Remove plugins no longer in the config |
 |
 
-Continuum is configured with a 15-minute save interval, but its required
-tmux-resurrect dependency is currently missing from the tracked configuration.
-Automatic restore is not enabled. Do not rely on reboot recovery until those
-are configured and tested. Resurrect normally provides `Prefix Ctrl-s` to save
-and `Prefix Ctrl-r` to restore once installed.
+Continuum saves the tmux state every 15 minutes to
+`~/.local/share/tmux/resurrect/`, and the `tmux.service` user unit saves once
+more on a clean shutdown. When the tmux server next starts, the latest save is
+restored automatically: sessions, windows, pane layouts, working directories
+and visible pane text. Running programs are not brought back, apart from a
+small default list such as nvim, less and htop.
+
+Use `Prefix Ctrl-s` to save now and `Prefix Ctrl-r` to restore by hand. To go
+back to an older save, repoint the `last` symlink in that directory first.
 
 The `wl-copy` binding targets the host's Wayland clipboard. Copying from a
 headless SSH host to your laptop needs a separate clipboard solution.
